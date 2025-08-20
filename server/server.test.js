@@ -32,8 +32,16 @@ app.get('/api/clients/:id', (req, res) => {
   });
   
 app.get('/api/projects', (req, res) => {
+  const { clientId } = req.query;
+  if (clientId) {
+    const filtered = projects.filter(
+      (project) => project.clientId === parseInt(clientId)
+    );
+    res.json(filtered);
+  } else {
     res.json(projects);
-  });
+  }
+});
 
 
 describe('Client Management API Tests', () => {
@@ -56,8 +64,20 @@ describe('Client Management API Tests', () => {
   });
 
   it('should get all projects', async () => {
-    const res = await request(app).get('/api/projects');
-    expect(res.statusCode).toEqual(200);
-    expect(res.body).toEqual(projects);
-  });
+      const res = await request(app).get('/api/projects');
+      expect(res.statusCode).toEqual(200);
+      expect(res.body).toEqual(projects);
+    });
+  
+    it('should filter projects by clientId', async () => {
+      const res = await request(app).get('/api/projects?clientId=1');
+      expect(res.statusCode).toEqual(200);
+      expect(res.body).toEqual([projects[0]]);
+    });
+  
+    it('should return empty array if no projects match clientId', async () => {
+      const res = await request(app).get('/api/projects?clientId=999');
+      expect(res.statusCode).toEqual(200);
+      expect(res.body).toEqual([]);
+    });
 });
