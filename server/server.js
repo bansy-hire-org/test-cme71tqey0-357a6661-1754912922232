@@ -33,7 +33,15 @@ app.get('/api/clients/:id', (req, res) => {
 });
 
 app.get('/api/projects', (req, res) => {
-  res.json(projects);
+  const { clientId } = req.query;
+  if (clientId) {
+    const filtered = projects.filter(
+      (project) => project.clientId === parseInt(clientId)
+    );
+    res.json(filtered);
+  } else {
+    res.json(projects);
+  }
 });
 
 app.listen(port, () => {
